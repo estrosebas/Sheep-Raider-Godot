@@ -1,0 +1,44 @@
+{
+  "records": [
+    {
+      "res": 85,
+      "class_id": 79,
+      "class_name": "SlidingIceCube",
+      "model_res": 5,
+      "pos": [
+        -117.18,
+        0.0,
+        -11.89
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "props": {
+        "0x0": 0,
+        "0x4": 1,
+        "0x8": 1
+      },
+      "directory": "res://assets/levels/lvl_08/models/5",
+      "boxes": [
+        {
+          "flags": 0,
+          "min": [
+            -86,
+            -166,
+            -108
+          ],
+          "max": [
+            92,
+            0,
+            87
+          ]
+        }
+      ],
+      "zones": []
+    }
+  ],
+  "print_zones": [],
+  "sprites": {}
+}

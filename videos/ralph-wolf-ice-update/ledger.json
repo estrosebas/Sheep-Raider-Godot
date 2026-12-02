@@ -1,0 +1,122 @@
+[
+  {
+    "shot": "frozen",
+    "source": "Godot native scene/controller capture",
+    "path": "assets/frozen.mp4",
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_type": "video",
+        "width": 720,
+        "height": 1280
+      },
+      {
+        "codec_type": "audio"
+      }
+    ],
+    "format": {
+      "duration": "3.000000"
+    }
+  },
+  {
+    "shot": "bomb",
+    "source": "Godot native scene/controller capture",
+    "path": "assets/bomb.mp4",
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_type": "video",
+        "width": 720,
+        "height": 1280
+      },
+      {
+        "codec_type": "audio"
+      }
+    ],
+    "format": {
+      "duration": "9.500000"
+    }
+  },
+  {
+    "shot": "thaw",
+    "source": "Godot native scene/controller capture",
+    "path": "assets/thaw.mp4",
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_type": "video",
+        "width": 720,
+        "height": 1280
+      },
+      {
+        "codec_type": "audio"
+      }
+    ],
+    "format": {
+      "duration": "8.000000"
+    }
+  },
+  {
+    "shot": "detector",
+    "source": "Godot native scene/controller capture",
+    "path": "assets/detector.mp4",
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_type": "video",
+        "width": 720,
+        "height": 1280
+      },
+      {
+        "codec_type": "audio"
+      }
+    ],
+    "format": {
+      "duration": "5.000000"
+    }
+  },
+  {
+    "shot": "ice",
+    "source": "Godot native scene/controller capture",
+    "path": "assets/ice.mp4",
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_type": "video",
+        "width": 720,
+        "height": 1280
+      },
+      {
+        "codec_type": "audio"
+      }
+    ],
+    "format": {
+      "duration": "5.000000"
+    }
+  },
+  {
+    "shot": "outro",
+    "source": "Godot native scene/controller capture",
+    "path": "assets/outro.mp4",
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_type": "video",
+        "width": 720,
+        "height": 1280
+      },
+      {
+        "codec_type": "audio"
+      }
+    ],
+    "format": {
+      "duration": "3.500000"
+    }
+  }
+]

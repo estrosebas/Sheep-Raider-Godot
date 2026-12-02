@@ -31,6 +31,7 @@ var reset_position = Vector3.ZERO
 var initial_position = Vector3.ZERO
 var ready_world = false
 var pending_world_state: Dictionary = {}
+var defuse_action_time = -1.0
 
 func _ready():
 	class_id = 64
@@ -107,6 +108,9 @@ func begin_defuse(actor: RalphController):
 	actor.interrupt_actions(); actor.set_state(actor.WolfState.IDLE)
 	saved_lock = actor.cinematic_controls_locked; actor.cinematic_controls_locked = true
 	actor.velocity = Vector3.ZERO
+	actor.item_actions.face(global_position)
+	actor.play_anim("mine_idle")
+	defuse_action_time = -1
 	session = true; set_phase(State.PLAYBACK)
 
 func set_phase(next: State):
@@ -119,13 +123,20 @@ func set_phase(next: State):
 	if next not in [State.PLAYBACK,State.INPUT]: final_audio.stop()
 
 func end_session():
-	if session and is_instance_valid(player): player.cinematic_controls_locked = saved_lock
+	if session and is_instance_valid(player):
+		player.cinematic_controls_locked = saved_lock
+		if player.current_state == player.WolfState.IDLE and player.animation_player.current_animation in ["mine_idle","mine_action"]:
+			player.play_anim("idle")
+	defuse_action_time = -1
 	session = false
 	if final_audio: final_audio.stop()
 	shown_direction = -1
 
 func press_direction(direction: int):
 	if state!=State.INPUT: return
+	if session and defuse_action_time<0:
+		defuse_action_time = 0
+		player.play_anim("mine_action")
 	var target = step_start+1.0
 	if absf(clock-target)<=.25+.000001 and direction==int(mine_definition.pattern[seq_index]) and not failed and not hit:
 		hit = true; shown_direction = direction; play_cue(131)
@@ -146,6 +157,11 @@ func item_step(delta: float):
 	if session and player.current_state in [player.WolfState.SAM_DEATH,player.WolfState.BLAST_DEATH,player.WolfState.PIT_FALL]:
 		end_session(); set_phase(State.ARMED)
 	clock += delta; elapsed += delta
+	if session and defuse_action_time>=0:
+		defuse_action_time += delta
+		if defuse_action_time>=player.animation_player.get_animation("mine_action").length:
+			defuse_action_time = -1
+			player.play_anim("mine_idle")
 	var phase = fposmod(clock+float(mine_definition.phase_seconds),3.0)
 	var was_dormant = dormant; dormant = phase<1.5
 	wave_radius = (phase-1.5)*2.0/1.5 if not dormant else 0.0

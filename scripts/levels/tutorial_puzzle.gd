@@ -83,7 +83,7 @@ func launch(actor: Node3D,points: Array) -> void:
 		was_locked = player.tutorial_movement_locked
 		player.interrupt_actions()
 		player.tutorial_movement_locked = true
-		player.play_anim("jump")
+		player.play_anim("trajectory_flight")
 		wolf_arc = {"time":0.0,"start":player.global_position,"middle":OriginalSeesaw.source_point(points[1]),"end":OriginalSeesaw.source_point(points[2])}
 		for seesaw in seesaws:
 			for side in range(2):

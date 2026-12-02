@@ -47,7 +47,7 @@ func _physics_process(_delta: float):
 		query.transform.origin = global_position+(lo+hi)/2
 		for hit in get_world_3d().direct_space_state.intersect_shape(query,64):
 			var body = hit.collider
-			if body is RalphController or body is OriginalSheep or (body is CharacterBody3D and body.get_meta("original_class","") in ["Rock","SmallRock"]):
+			if body is RalphController or body is OriginalSheep or body is OriginalSlidingIce or (body is CharacterBody3D and body.get_meta("original_class","") in ["Rock","SmallRock"]):
 				if body is OriginalSheep and (body.carried_by or body.dead): continue
 				occupants.append(body)
 				if occupants.size() == 4: break

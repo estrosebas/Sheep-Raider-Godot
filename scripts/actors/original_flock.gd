@@ -58,7 +58,7 @@ func _physics_process(_delta: float) -> void:
 	# Reassigning every frame can restart SMEL1 forever when two sheep compete.
 	for actor in sheep:
 		var target = actor.flock_target
-		if actor.carried_by or actor.dead or actor.sleepy or is_instance_valid(actor.catapult_motion_owner) or not actor.seesaw_arc.is_empty() or restricted(actor): continue
+		if actor.carried_by or actor.dead or actor.sleepy or actor.call_time>0 or is_instance_valid(actor.sam_recovery_owner) or is_instance_valid(actor.catapult_motion_owner) or not actor.seesaw_arc.is_empty() or restricted(actor): continue
 		if is_instance_valid(target) and target.has_method("scent_strength") and target.scent_strength() > 0 and not reservations.has(target):
 			if target is OriginalPressureButton and actor.button_think_due: continue # Reconsider food before keeping the button.
 			var difference: Vector3 = target.scent_position()-actor.global_position
@@ -74,7 +74,7 @@ func _physics_process(_delta: float) -> void:
 	for attractor in get_tree().get_nodes_in_group("sheep_attractors"):
 		if reservations.has(attractor) or not attractor.has_method("scent_strength") or attractor.scent_strength() <= 0: continue
 		for actor in sheep:
-			if actor.carried_by or actor.dead or actor.sleepy or is_instance_valid(actor.catapult_motion_owner) or not actor.seesaw_arc.is_empty() or restricted(actor) or reservations.values().has(actor): continue
+			if actor.carried_by or actor.dead or actor.sleepy or actor.call_time>0 or is_instance_valid(actor.sam_recovery_owner) or is_instance_valid(actor.catapult_motion_owner) or not actor.seesaw_arc.is_empty() or restricted(actor) or reservations.values().has(actor): continue
 			if attractor is OriginalPressureButton and not actor.button_think_due: continue
 			if attractor is OriginalPressureButton and actor.flock_target is OriginalPressureButton and attractor != actor.flock_target: continue
 			var p: Vector3 = attractor.scent_position()
@@ -88,7 +88,9 @@ func _physics_process(_delta: float) -> void:
 			if absf(p.y-origin.y) > 1.5: continue
 			var distance = Vector2(origin.x-p.x,origin.z-p.z).length()
 			if distance <= attractor.scent_strength():
-				candidates.append({"actor":actor,"target":attractor,"distance":distance,"score":distance*distance+(72 if attractor is OriginalPressureButton else 0)})
+				var penalty = 72 if attractor is OriginalPressureButton else 0
+				if attractor is LettuceItem and is_instance_valid(attractor.holder): penalty = 36
+				candidates.append({"actor":actor,"target":attractor,"distance":distance,"score":distance*distance+penalty})
 	candidates.sort_custom(func(a,b): return a.get("score",a.distance*a.distance) < b.get("score",b.distance*b.distance))
 	for candidate in candidates:
 		if not reservations.has(candidate.target) and not reservations.values().has(candidate.actor):

@@ -136,8 +136,18 @@ opcional de ayudas; ya no se omiten cuando este está desactivado.
 ## Rebote corto del hielo
 
 Ajuste solicitado para el port: mantiene la ida a8m/s y el rebote único,
-pero limita el impulso de retorno a3m/s con frenado8m/s². Así retrocede
-aproximadamente0.54m en0.375s, en lugar de unos4m al invertir toda la velocidad.
+pero limita la distancia de retorno a0.54m por defecto, con frenado8m/s²,
+en lugar de unos4m al invertir toda la velocidad. `rebound_distance` permite
+ajustar esa separación. La integración del frenado limita la distancia recorrida
+para no añadir desplazamiento extra al alcanzar un límite de zona.
+
+Si un botón está cerca del impacto (hasta1.25m), a la misma altura y alineado
+con el recorrido, el retorno se ajusta al centro del botón sobre ese eje.
+No desplaza el bloque lateralmente ni lo atrae hacia botones lejanos.
+Los botones aceptan ahora `OriginalSlidingIce` como ocupante sólido, además de
+Ralph, ovejas y rocas, y liberan su estado al retirar el bloque.
+`tools/test_level07_ice_buttons.gd` recorre ambos extremos del pasillo del
+bloque43 y comprueba centrado, presión, apertura de compuertas y liberación.
 El sonido y el transporte de pasajeros se conservan. test_level07_snow comprueba
 contra una pared física que el retroceso final quede entre0.45 y0.65m y permita entrar a Ralph detrás.
 
@@ -145,3 +155,42 @@ El límite de zona ahora invoca el mismo rebote que la pared: anteriormente ese
 caso ponía la velocidad a cero antes de llegar a la detección de colisión.
 La prueba recorre físicamente el hueco de la pared con Ralph y vuelve a iniciar
 el empuje desde ese lado; también verifica el endpoint sin pared.
+
+## Hielos sobre carriles y reja final
+
+Revisión de `src/objects/slidingicecube.cpp`: `PostLoadInit` ajusta al suelo
+una vez; `SIC_ST_IDLE` renueva los anclajes de pasajeros sin aplicar gravedad.
+Las propiedades `0x4` y `0x8` permiten los ejes horizontales originales.
+`SlideMove` ignora temporalmente a los pasajeros, comprueba la posición XYZ
+completa contra `pushBoxes` y cancela todo desplazamiento que salga de ellas.
+El original usa `COLL_FLOOR_EDGE` y ancla las ovejas con radio de20 unidades
+(0.2m). No es un cuerpo rígido libre que pueda despeñarse al perder apoyo.
+
+El adaptador fija el eje transversal durante cada empuje. Los bloques de un
+solo eje (40,45,43,46) conservan además la altura inicial ajustada al suelo:
+mantienen su carril sobre los puentes estrechos aunque el resolvedor de Godot
+detecte sus bordes. Los bloques33/34 conservan sus dos ejes permitidos.
+Los pasajeros se excluyen durante la resolución del bloque y reciben su
+desplazamiento después; la oveja mantiene su anclaje también en reposo.
+Los guardados antiguos fuera de carril se proyectan al eje y altura originales,
+con comprobación posterior de la zona permitida.
+
+Revisión de `src/objects/fallinggate.cpp` y `scenaric_props.h`: la propiedad
+`0x10` selecciona AGRILL01..05 antes de obtener la caja sólida. Las rejas64..66
+usan AGRILL01; la67 usa AGRILL05, que tiene otra anchura y profundidad.
+Se importaron los dos modelos y sus animaciones originales. Las cajas quedan
+alineadas con los ejes del mundo, como las de `ScnObject`, sin heredar el giro
+del dibujo. Al abrir se retira la colisión; al soltar el botón vuelve a cerrar.
+
+Tras una extracción genérica de contenido, regenerar estas variantes con:
+
+```powershell
+python tools/extract_gate_variants.py <carpeta-sdw-decomp> <carpeta-LVL_07-original>
+godot --headless --path . --script tools/build_gate_variants.gd -- lvl_07
+```
+
+`tools/test_level07_ice_rails.gd` comprueba los cuatro carriles, el transporte
+de una oveja, su física activa sobre el puente, los límites XYZ, el reposo,
+la recuperación de guardados y el modelo/caja/apertura de la reja final.
+Las paredes del mapa dividen los recorridos40/45 cerca de Z=-172: compartir
+una zona de empuje no autoriza atravesar esa geometría.

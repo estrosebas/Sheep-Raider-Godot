@@ -1,0 +1,49 @@
+{
+  "level": "lvl_08",
+  "entities": 111,
+  "sequences": [
+    {
+      "cine_id": 0,
+      "duration": 5.792,
+      "voice_id": 0,
+      "actors": 1
+    },
+    {
+      "cine_id": 1,
+      "duration": 11.664,
+      "voice_id": 0,
+      "actors": 1
+    },
+    {
+      "cine_id": 2,
+      "duration": 8.16,
+      "voice_id": 0,
+      "actors": 2
+    },
+    {
+      "cine_id": 3,
+      "duration": 24.992,
+      "voice_id": 0,
+      "actors": 1
+    }
+  ],
+  "cinematic_symbols": {},
+  "intro_cine_id": 3,
+  "tutorial_cine_ids": [],
+  "pending_exclusive_classes": [],
+  "implemented_exclusive_classes": [
+    62,
+    72,
+    73,
+    79,
+    82,
+    83,
+    186
+  ],
+  "crane_dialogue": {
+    "cine": 0,
+    "flags": 0,
+    "text_index": 0,
+    "voiced_sequences": []
+  }
+}

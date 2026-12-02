@@ -1,0 +1,18 @@
+<template>
+<style>
+#caption-frozen{position:absolute;inset:0;width:1080px;height:1920px;pointer-events:none}
+#frozen-panel{position:absolute;left:108px;top:190px;width:790px;padding:25px 28px 28px;background:#17130d;color:#fff7df}
+#frozen-panel h2{font:700 76px/1.04 Oswald,sans-serif;margin:9px 0 0;color:#ffdb52;letter-spacing:.3px}
+#frozen-panel .kicker{font:700 30px/1.2 Nunito,sans-serif;letter-spacing:2px;margin:0}
+#frozen-panel .support{font:700 31px/1.3 Nunito,sans-serif;margin:15px 0 0}
+</style>
+<div data-hf-id="hf-y96x" id="caption-frozen" data-composition-id="frozen" data-width="1080" data-height="1920" data-composition-variables='[{"id": "headline", "type": "string", "label": "Título", "default": "ESTO SE PUSO HELADO"}]'>
+<div data-hf-id="hf-2y0u" id="frozen-panel"><p data-hf-id="hf-v349" class="kicker">SHEEP RAIDER · AVANCE</p><h2 data-hf-id="hf-1ldk" data-var-text="headline">ESTO SE PUSO HELADO</h2><p data-hf-id="hf-woeq" class="support">Proyecto fan en desarrollo</p></div>
+</div>
+<script>
+const tl = gsap.timeline({paused:true});
+tl.fromTo('#frozen-panel',{scale:.96},{scale:1,duration:.25,ease:'power3.out'},0);
+tl.to('#frozen-panel',{opacity:0,duration:.18},2.78);
+window.__timelines=window.__timelines||{};window.__timelines['frozen']=tl;
+</script>
+</template>

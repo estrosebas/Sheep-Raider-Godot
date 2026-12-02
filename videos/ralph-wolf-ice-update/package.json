@@ -1,0 +1,11 @@
+{
+  "name": "ralph-wolf-ice-update",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm exec --yes --package=hyperframes@0.9.8 -- hyperframes preview",
+    "check": "npm exec --yes --package=hyperframes@0.9.8 -- hyperframes check",
+    "render": "npm exec --yes --package=hyperframes@0.9.8 -- hyperframes render",
+    "publish": "npm exec --yes --package=hyperframes@0.9.8 -- hyperframes publish"
+  }
+}

@@ -10,6 +10,11 @@ var skeleton: Skeleton3D
 var animation_player: AnimationPlayer
 var action_time = 0.0
 var legacy_skin: RefCounted
+var sam_carried = false
+func set_sam_carried(value: bool):
+	sam_carried = value
+	if animation_player:
+		animation_player.play("sam_carried" if value and animation_player.has_animation("sam_carried") else "idle")
 
 func _ready() -> void:
 	process_priority = 110
@@ -51,6 +56,10 @@ func perform_action() -> void:
 
 func _process(delta: float) -> void:
 	if not is_instance_valid(actor) or not skeleton:
+		return
+	if sam_carried:
+		rotation = Vector3.ZERO
+		legacy_skin.update_pose()
 		return
 	rotation.y = actor.skeleton.rotation.y
 	action_time = maxf(0.0, action_time - delta)

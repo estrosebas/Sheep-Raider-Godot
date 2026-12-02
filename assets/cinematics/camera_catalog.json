@@ -29,6 +29,11 @@
       "director": "LevelCinematics",
       "first": "lvl07_intro_camera",
       "last": "lvl07_intro_camera"
+    },
+    "res://assets/levels/lvl_08": {
+      "director": "LevelCinematics",
+      "first": "lvl08_intro_camera",
+      "last": "lvl08_intro_camera"
     }
   },
   "sequences": {
@@ -39,7 +44,7 @@
       "kind": "intro_cinematic",
       "trigger": "world_trigger",
       "return_transition": "none",
-      "description": "Yunque, telón, Correcaminos y aparición de Lucas"
+      "description": "Yunque, tel\u00c3\u00b3n, Correcaminos y aparici\u00c3\u00b3n de Lucas"
     },
     "lvl00_follow_camera": {
       "source": "res://assets/cinematics/tutorial_intro/follow_sequence.json",
@@ -48,7 +53,7 @@
       "kind": "camera_animation",
       "trigger": "tutorial",
       "return_transition": "none",
-      "description": "Movimiento de cámara durante el tutorial de Lucas"
+      "description": "Movimiento de c\u00c3\u00a1mara durante el tutorial de Lucas"
     },
     "lvl00_platform_demo": {
       "source": "res://assets/cinematics/tutorial_intro/platform_sequence.json",
@@ -57,7 +62,7 @@
       "kind": "tutorial_cinematic",
       "trigger": "tutorial",
       "return_transition": "none",
-      "description": "Demostración de plataformas/salto"
+      "description": "Demostraci\u00c3\u00b3n de plataformas/salto"
     },
     "lvl01_intro_camera": {
       "source": "res://assets/levels/lvl_01/cinematics/sequence_0.json",
@@ -67,7 +72,7 @@
       "trigger": "level_entry",
       "return_transition": "none",
       "next": "lvl01_daffy_intro",
-      "description": "Presentación de cámara del nivel 01"
+      "description": "Presentaci\u00c3\u00b3n de c\u00c3\u00a1mara del nivel 01"
     },
     "lvl01_daffy_intro": {
       "source": "res://assets/levels/lvl_01/cinematics/sequence_4.json",
@@ -76,7 +81,7 @@
       "kind": "intro_cinematic",
       "trigger": "level_entry",
       "return_transition": "iris",
-      "description": "Lucas presenta a Sam; después abre el círculo y comienza el juego"
+      "description": "Lucas presenta a Sam; despu\u00c3\u00a9s abre el c\u00c3\u00adrculo y comienza el juego"
     },
     "lvl01_porky_without_sheep": {
       "source": "res://assets/levels/lvl_01/cinematics/sequence_2.json",
@@ -94,7 +99,7 @@
       "kind": "tutorial_cinematic",
       "trigger": "interaction",
       "return_transition": "none",
-      "description": "Porky enseña a atraer la oveja con lechugas"
+      "description": "Porky ense\u00c3\u00b1a a atraer la oveja con lechugas"
     },
     "lvl02_bush_demo": {
       "source": "res://assets/levels/lvl_02/cinematics/sequence_1.json",
@@ -193,7 +198,7 @@
       "kind": "tutorial_cinematic",
       "trigger": "tutorial",
       "return_transition": "none",
-      "description": "Lucas, el elfo y la flauta mÃ¡gica"
+      "description": "Lucas, el elfo y la flauta m\u00c3\u0192\u00c2\u00a1gica"
     },
     "lvl05_intro_camera": {
       "source": "res://assets/levels/lvl_05/cinematics/sequence_0.json",
@@ -247,6 +252,51 @@
       "trigger": "level_entry",
       "return_transition": "iris",
       "description": "Recorrido de entrada y demostracion original del campo de minas"
+    },
+    "lvl08_sequence_0": {
+      "source": "res://assets/levels/lvl_08/cinematics/sequence_0.json",
+      "level": "lvl_08",
+      "cine_id": 0,
+      "kind": "camera_animation",
+      "trigger": "world_trigger",
+      "return_transition": "none",
+      "description": "sequence 0"
+    },
+    "lvl08_sequence_1": {
+      "source": "res://assets/levels/lvl_08/cinematics/sequence_1.json",
+      "level": "lvl_08",
+      "cine_id": 1,
+      "kind": "camera_animation",
+      "trigger": "world_trigger",
+      "return_transition": "none",
+      "description": "sequence 1"
+    },
+    "lvl08_sequence_2": {
+      "source": "res://assets/levels/lvl_08/cinematics/sequence_2.json",
+      "level": "lvl_08",
+      "cine_id": 2,
+      "kind": "camera_animation",
+      "trigger": "world_trigger",
+      "return_transition": "none",
+      "description": "sequence 2"
+    },
+    "lvl08_sequence_3": {
+      "source": "res://assets/levels/lvl_08/cinematics/sequence_3.json",
+      "level": "lvl_08",
+      "cine_id": 3,
+      "kind": "camera_animation",
+      "trigger": "world_trigger",
+      "return_transition": "none",
+      "description": "sequence 3"
+    },
+    "lvl08_intro_camera": {
+      "source": "res://assets/levels/lvl_08/cinematics/sequence_3.json",
+      "level": "lvl_08",
+      "cine_id": 3,
+      "kind": "intro_cinematic",
+      "trigger": "level_entry",
+      "return_transition": "none",
+      "description": "intro camera"
     }
   },
   "procedural_cameras": {
@@ -254,7 +304,7 @@
       "kind": "interaction_camera",
       "controller": "scripts/items/original_mailbox.gd",
       "return_transition": "none",
-      "description": "Encuadre temporal de entrega; vuelve a la cámara anterior"
+      "description": "Encuadre temporal de entrega; vuelve a la c\u00c3\u00a1mara anterior"
     },
     "telescope": {
       "kind": "camera_focus",
@@ -272,7 +322,7 @@
       "kind": "death_camera",
       "controller": "scripts/player/ralph_controller.gd",
       "return_transition": "death_restart",
-      "description": "Reacción teatral de carrera aérea y respawn"
+      "description": "Reacci\u00c3\u00b3n teatral de carrera a\u00c3\u00a9rea y respawn"
     },
     "piranha_attack": {
       "kind": "death_camera",
@@ -284,7 +334,7 @@
       "kind": "menu_camera",
       "controller": "scripts/localization/language_menu.gd",
       "return_transition": "menu_iris",
-      "description": "Selección de idioma; conserva la escena y ubicación"
+      "description": "Selecci\u00c3\u00b3n de idioma; conserva la escena y ubicaci\u00c3\u00b3n"
     }
   }
 }

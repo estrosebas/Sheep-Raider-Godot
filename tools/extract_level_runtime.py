@@ -37,7 +37,15 @@ def main():
         count = struct.unpack_from('<H',w,p)[0]
         routes.append([list(struct.unpack_from('<3h',w,p+2+i*6)) for i in range(count)])
     save(out/'data/sam.json',dict(resource=sam['res'],head_speed=props['0x30'],max_angle=props['0x3c'],mode=props['0x40'],knockout_seconds=props['0x20']/1000,
-         green=boxes(props['0x2c']),orange=boxes(props['0x44']),authorized=boxes(props['0x4']),hit=boxes(props['0x54']),hiding=boxes(props['0x34']),routes=routes,head_directory=f'res://assets/levels/{slug}/sam_head'))
+         green=boxes(props['0x2c']),orange=boxes(props['0x44']),authorized=boxes(props['0x4']),hit=boxes(props['0x54']),hiding=boxes(props['0x34']),routes=routes,head_directory=f'res://assets/levels/{slug}/sam_head',
+         catchable=boxes(props['0x8']),no_catch=boxes(props['0x28']),put_sheep=boxes(props['0x48'])))
+    if slug == 'lvl_07':
+        # Port playtest adjustment: terminate pursuit at the native sheep
+        # capture box, keeping the larger authorized navigation box intact.
+        path = out/'data/sam.json'
+        rules = json.loads(path.read_text(encoding='utf8'))
+        rules['pursuit'] = rules['catchable']
+        save(path, rules)
     body_path = out/'models'/str(sam['model_res'])/'worn_data.json'
     body = json.loads(body_path.read_text(encoding='utf8'))
     at = t[sam['model_res']]&0xffffff; p = struct.unpack_from('<I',w,at+16)[0]

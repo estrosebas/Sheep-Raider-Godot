@@ -1,0 +1,7 @@
+{"id":"video_001","type":"video","path":"assets/frozen.mp4","source":"existing","description":"frozen","duration":3,"width":720,"height":1280,"provenance":{"provider":"local","adopted":true}}
+{"id":"video_002","type":"video","path":"assets/bomb.mp4","source":"existing","description":"bomb","duration":9.5,"width":720,"height":1280,"provenance":{"provider":"local","adopted":true}}
+{"id":"video_003","type":"video","path":"assets/detector.mp4","source":"existing","description":"detector","duration":5,"width":720,"height":1280,"provenance":{"provider":"local","adopted":true}}
+{"id":"video_004","type":"video","path":"assets/ice.mp4","source":"existing","description":"ice","duration":5,"width":720,"height":1280,"provenance":{"provider":"local","adopted":true}}
+{"id":"bgm_001","type":"bgm","path":"assets/music.wav","source":"existing","description":"music","duration":34,"provenance":{"provider":"local","adopted":true}}
+{"id":"video_005","type":"video","path":"assets/outro.mp4","source":"existing","description":"outro","duration":3.5,"width":720,"height":1280,"provenance":{"provider":"local","adopted":true}}
+{"id":"video_006","type":"video","path":"assets/thaw.mp4","source":"existing","description":"thaw","duration":8,"width":720,"height":1280,"provenance":{"provider":"local","adopted":true}}

@@ -47,7 +47,7 @@ var race_start_position = Vector3.ZERO
 var jump_phase = 0
 var cue_clip = ""
 var cue_time = -0.001
-var race_label: Label
+var race_watch: Control
 var flight_joke = false
 
 class FocusCrosshair extends Control:
@@ -150,13 +150,8 @@ func _build_ui() -> void:
 	ui.move_child(letterbox,0)
 	letterbox.text_card = instruction_card
 	dialogue.finished.connect(_spoken_line_finished)
-	race_label = Label.new()
-	race_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	race_label.add_theme_font_size_override("font_size",30)
-	ui.add_child(race_label)
-	race_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	race_label.offset_top = 100
-	race_label.hide()
+	race_watch = preload("res://scripts/ui/original_race_watch.gd").new()
+	race_watch.name = "OriginalRaceWatch"; ui.add_child(race_watch)
 
 func _intro_finished(_skipped: bool) -> void:
 	if not enabled:
@@ -243,7 +238,7 @@ func _process(delta: float) -> void:
 	if phase in [Phase.FOLLOW,Phase.DIALOGUE,Phase.DEMO]: _update_page()
 	if race_active:
 		race_time = maxf(0,race_time-delta)
-		race_label.text = GameLocalization.ui("Carrera · %.1f s") % race_time
+		race_watch.present(race_time,true)
 		if race_time <= 0:
 			_race_failed()
 	if phase == Phase.DIALOGUE:
@@ -266,7 +261,7 @@ func _physics_process(delta: float) -> void:
 	if race_active and ProgressRules.contains(data["race"]["finish"],player.global_position):
 		race_active = false
 		race_finished = true
-		race_label.hide()
+		race_watch.present(race_time,false)
 		_show_dialogue(13)
 	if step_index >= 11 and step_index <= 13 and not race_active and not race_finished and phase != Phase.DIALOGUE:
 		if not race_armed and ProgressRules.contains_xz(data["race"]["start"],player.global_position):
@@ -275,7 +270,7 @@ func _physics_process(delta: float) -> void:
 		elif race_armed:
 			race_active = true
 			race_time = float(data["race"]["duration"])
-			race_label.show()
+			race_watch.present(race_time,true)
 	if phase == Phase.WAIT_STAGE:
 		var box = data["slots"][step_index]["box"]
 		if box != null and player.active_rocket == null and ProgressRules.contains(box,player.global_position):
@@ -461,7 +456,7 @@ func _step_platform_move(delta: float) -> void:
 func _race_failed() -> void:
 	race_active = false
 	race_armed = false
-	race_label.hide()
+	race_watch.present(race_time,false)
 	player.respawn_at_checkpoint()
 	_show_retry()
 
@@ -479,7 +474,7 @@ func _on_player_respawn() -> void:
 	if race_active:
 		race_active = false
 		race_armed = false
-		race_label.hide()
+		race_watch.present(race_time,false)
 		_show_retry()
 	elif step_index == 9:
 		actor.global_position = Space.original_point(_point(data["slots"][8]["points"][-1]))

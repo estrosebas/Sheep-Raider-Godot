@@ -24,6 +24,9 @@ func collect_fixture(item: GameItem, inventory: Node) -> bool:
 	return inventory.add_item({"id":item.item_id,"class_id":item.class_id,"label":item.item_label,"icon":item.icon_path,"kept":item.kept},item)
 
 func run_tests() -> void:
+	SaveFiles.startup_offered = true
+	var help = get_first_node_in_group("first_run_help")
+	if help: help.automatic = false
 	check(is_equal_approx(Rules.magnet_strength(0.6), 6.0), "Original magnet curve is strongest at 60u")
 	check(is_zero_approx(Rules.magnet_strength(0.4)) and is_zero_approx(Rules.magnet_strength(4.1)), "Magnet inner dead zone and 400u range")
 	check(Rules.in_fan_cone(Vector3.ZERO, Vector3.FORWARD, Vector3(0, 0, -3.9)), "Fan hits within original 4m cone")
@@ -117,20 +120,50 @@ func run_tests() -> void:
 	check(lettuce.available and lettuce.visible and lettuce.global_position == lettuce.home_position, "Lettuce returns to its original home after ten seconds")
 
 	var sheep_costume = lab.get_node("Item_80")
-	check(collect_fixture(sheep_costume,inv) and player.item_costume == "sheep", "Equip global sheep costume")
+	check(collect_fixture(sheep_costume,inv), "Collect global sheep costume")
+	# This fixture manually advances item actions (disabled above).
+	for i in range(8):
+		if player.item_actions.busy: player.item_actions._process(.25)
 	await process_frame
+	check(player.item_costume == "sheep", "Equip global sheep costume after native censored transition")
 	check(player.costume_visual != null and player.costume_visual.skeleton.get_bone_count() == 14, "Sheep costume has its original animated player model")
 	check(not player.skeleton.get_node("MeshInstance3D").visible, "Costume replaces the visible Ralph model")
 	sheep.global_position = player.global_position + Vector3.FORWARD * 2.0
 	check(inv.use_selected() and sheep.call_actor == player, "Sheep costume calls nearby sheep")
+	var sound_sheep = lab.get_node("SoundTestSheep")
+	sound_sheep.set_physics_process(false)
+	var original_player_position = player.global_position
+	player.global_position = sound_sheep.global_position+Vector3.BACK*3
+	sound_sheep.on_sheep_call(player)
+	sound_sheep._physics_process(.016)
+	check(sound_sheep.visual.idle_clip=="walk2","Lab follow demonstration uses native hopping animation")
+	var hop_audio = sound_sheep.get_children().filter(func(child): return child.get_script()==preload("res://scripts/actors/sheep_animation_audio.gd"))[0]
+	sound_sheep.visual.idle_time = .21
+	hop_audio._process(0)
+	check(hop_audio.audio.playing,"Lab demonstration plays native hopping sound")
+	sound_sheep.clear_sheep_call()
+	player.global_position = original_player_position
+	check(player.item_actions.equip(null,sheep_costume),"Removing sheep costume starts censored sequence")
+	check(player.item_costume=="sheep","Sheep costume remains visible until covered")
+	player.item_actions._process(.85)
+	check(player.item_costume.is_empty() and player.item_actions.busy,"Sheep costume removed beneath censored before disappearance")
+	player.item_actions._process(.35)
 	var ghost_costume = lab.get_node("Item_125")
-	check(collect_fixture(ghost_costume,inv) and player.item_costume == "ghost", "Switch to global ghost costume")
+	check(collect_fixture(ghost_costume,inv), "Collect global ghost costume")
+	for i in range(8):
+		if player.item_actions.busy: player.item_actions._process(.25)
+	check(player.item_costume == "ghost", "Ghost costume uses censored equip sequence")
 	await process_frame
 	check(player.costume_visual.skeleton.get_bone_count() == 29, "Ghost costume has its original animated player model")
 	var ghost = lab.get_node("GhostTarget")
 	ghost.global_position = player.global_position + Vector3.FORWARD * 2.0
 	check(inv.use_selected() and ghost.scared_time > 0.0, "Ghost costume broadcasts boo to compatible ghosts")
+	inv.animate_selection = true
 	select(inv, 7)
+	check(player.item_actions.busy and player.item_costume=="ghost","Inventory change preserves ghost until censored covers it")
+	for i in range(16):
+		if player.item_actions.busy: player.item_actions._process(.25)
+	inv.animate_selection = false
 	await process_frame
 	check(player.item_costume.is_empty() and player.skeleton.get_node("MeshInstance3D").visible, "Unequipping a costume restores Ralph")
 

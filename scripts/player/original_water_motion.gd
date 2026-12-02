@@ -13,12 +13,21 @@ var pose_time = 0.0
 var frozen = false
 var frozen_time = 0.0
 var frozen_visual: OriginalCinematicActor
+var shore_visual: OriginalCinematicActor
+var shore_phase = ""
+var shore_time = 0.0
+var mash_count = 0
+var shore_effect_time = -1.0
+var shore_detached = false
 const FREEZING_FLAG = 0x1000000
 const NO_SURFACE_FLAG = 0x2000000
 const FROZEN_RESTART_SECONDS = 20.0
 
 func reset(actor):
 	frozen = false; frozen_time = 0
+	shore_phase = ""; shore_time = 0; mash_count = 0
+	shore_effect_time = -1; shore_detached = false
+	if is_instance_valid(shore_visual): shore_visual.hide()
 	if is_instance_valid(frozen_visual): frozen_visual.hide()
 	zone = {}; elapsed = 0; sink_time = 0; sinking = false
 	actor.skeleton.rotation.x = 0
@@ -48,6 +57,7 @@ func jump_out(actor,surface: float):
 	actor.move_and_slide()
 
 func step(actor,delta: float) -> bool:
+	if not shore_phase.is_empty(): return step_shore(actor,delta)
 	if frozen and actor.current_state==actor.WolfState.FROZEN_FLOAT: return step_frozen(actor,delta)
 	if frozen: frozen = false; frozen_visual.hide()
 	if actor.current_state in [actor.WolfState.PIT_FALL,actor.WolfState.BLAST_DEATH,actor.WolfState.SAM_DEATH]: return false
@@ -176,6 +186,10 @@ func begin_frozen(actor):
 		frozen_visual.name = "FrozenWaterBlock"; actor.add_child(frozen_visual)
 	frozen_visual.show(); frozen_visual.sample_animation("stand2",0,true)
 	update_frozen_attachment(actor)
+	for river in actor.get_tree().get_nodes_in_group("frozen_rivers"):
+		if river.get_parent()==actor.get_parent() and river.contains(actor.global_position):
+			river.register_actor(actor)
+			break
 
 static func water_current(flags: int) -> Vector3:
 	var diagonal = (flags&0x60000000)!=0 and (flags&0x18000000)!=0
@@ -184,6 +198,10 @@ static func water_current(flags: int) -> Vector3:
 	return Vector3(speed if flags&0x10000000 else -speed if flags&0x8000000 else 0,0,-speed if flags&0x40000000 else speed if flags&0x20000000 else 0)
 
 func step_frozen(actor,delta: float) -> bool:
+	for river in actor.get_tree().get_nodes_in_group("frozen_rivers"):
+		if river.get_parent()==actor.get_parent() and river.owns(actor):
+			update_frozen_attachment(actor)
+			return true
 	frozen_time += delta
 	# WaterFloatUpStep rises200u/s, stopping105u below the water surface.
 	# Keep the last region if a flow crosses a seam; adjacent native boxes
@@ -208,6 +226,78 @@ func step_frozen(actor,delta: float) -> bool:
 	return true
 
 func update_frozen_attachment(actor):
-	if not frozen or not is_instance_valid(frozen_visual) or actor.legacy_skin.last_matrices.is_empty(): return
+	if actor.legacy_skin.last_matrices.is_empty(): return
+	if is_instance_valid(shore_visual) and shore_visual.visible and not shore_detached:
+		shore_visual.global_transform = actor.skeleton.global_transform*actor.legacy_skin.last_matrices[0]
+	if not frozen or not is_instance_valid(frozen_visual): return
 	# Wolf::Fx3or4_Start: native AGLACON1 on joint0, zero offset.
 	frozen_visual.global_transform = actor.skeleton.global_transform*actor.legacy_skin.last_matrices[0]
+
+func begin_shore(actor):
+	if is_instance_valid(frozen_visual): frozen_visual.hide()
+	if not is_instance_valid(shore_visual):
+		shore_visual = load("res://assets/levels/lvl_08/effects/frozen_shore/worn.tscn").instantiate()
+		actor.add_child(shore_visual)
+	frozen = false
+	zone = {}
+	shore_phase = "ground"; shore_time = 0; mash_count = 0
+	shore_effect_time = -1; shore_detached = false
+	shore_visual.set_as_top_level(false)
+	shore_visual.show(); shore_visual.sample_animation("closed",0,true)
+	actor.play_anim("frozen_float")
+	actor.current_state = actor.WolfState.FROZEN_FLOAT
+	actor.velocity = Vector3.ZERO
+	update_frozen_attachment(actor)
+
+func step_shore(actor,delta: float) -> bool:
+	if actor.current_state in [actor.WolfState.PIT_FALL,actor.WolfState.BLAST_DEATH,actor.WolfState.SAM_DEATH]: reset(actor); return false
+	shore_time += delta
+	if shore_effect_time>=0:
+		var previous = shore_effect_time
+		shore_effect_time += delta
+		shore_visual.sample_animation("freeze6",shore_effect_time)
+		for cue in shore_visual.rig.animations.freeze6.sound_cues:
+			if float(cue.time)>previous and float(cue.time)<=shore_effect_time:
+				var path = "res://assets/levels/lvl_08/audio/%d.wav"%int(cue.sound_id)
+				if ResourceLoader.exists(path): actor.play_animation_sfx(path)
+		if shore_effect_time>=float(shore_visual.rig.animations.freeze6.duration): shore_visual.hide()
+	actor.velocity = Vector3(0,0 if actor.is_on_floor() else maxf(-20,actor.velocity.y-29*delta),0)
+	actor.move_and_slide()
+	var action = Input.is_action_just_pressed("action") or Input.is_action_just_pressed("use_item")
+	if action:
+		if shore_phase=="ground":
+			shore_phase = "start"; shore_time = 0; mash_count = 0
+			actor.play_anim("frozen_shake_start")
+		elif shore_phase in ["start","shake"]: mash_count += 1
+	if shore_phase=="start" and shore_time>=float(actor.run_data.animations.frozen_shake_start.duration):
+		shore_phase = "shake"; shore_time = 0
+		actor.play_anim("frozen_shake")
+	elif shore_phase=="shake":
+		shore_visual.sample_animation("freeze5",shore_time,true)
+		if shore_time>=float(actor.run_data.animations.frozen_shake.duration):
+			shore_time = 0
+			if mash_count>=10:
+				shore_phase = "break"
+				shore_effect_time = 0
+				actor.play_anim("frozen_break")
+			elif mash_count==0:
+				shore_phase = "ground"
+				actor.play_anim("frozen_float")
+				shore_visual.sample_animation("closed",0,true)
+	elif shore_phase=="break":
+		actor.play_loop_sfx("res://assets/levels/lvl_08/audio/124.wav")
+		if shore_time>=float(actor.run_data.animations.frozen_break.duration):
+			shore_detached = true
+			shore_visual.set_as_top_level(true)
+			shore_phase = "shiver"; shore_time = 0
+			actor.play_anim("frozen_shiver")
+			actor.stop_loop_sfx()
+			actor.play_loop_sfx("res://assets/levels/lvl_03/audio/40.wav")
+	elif shore_phase=="shiver" and shore_time>=4:
+		shore_phase = ""
+		shore_visual.hide()
+		actor.stop_loop_sfx()
+		actor.set_state(actor.WolfState.IDLE)
+		actor.safe_position = actor.global_position
+	update_frozen_attachment(actor)
+	return true

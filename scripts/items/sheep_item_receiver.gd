@@ -6,16 +6,37 @@ class_name SheepItemReceiver
 var call_actor: Node3D
 var call_time = 0.0
 var attraction_target: Node3D
+var call_following = false
+var call_phase = "wait"
 
 func _ready() -> void:
 	add_to_group("sheep_targets")
 
 func on_sheep_call(actor: Node3D) -> void:
 	call_actor = actor
-	call_time = 4.0
+	call_time = 1.0 # Reservation marker, not a four-second expiry.
+	call_following = false; call_phase = "turn"
+
+func clear_sheep_call():
+	call_actor = null; call_time = 0; call_following = false; call_phase = "wait"
+
+func update_sheep_call() -> bool:
+	if not is_instance_valid(call_actor) or not call_actor.is_visible_in_tree():
+		clear_sheep_call(); return false
+	if call_actor is RalphController and call_actor.item_costume!="sheep":
+		clear_sheep_call(); return false
+	var diff = call_actor.global_position-global_position
+	var distance = Vector2(diff.x,diff.z).length()
+	# Sheep::CALL_WAIT/FOLLOW: retain the leader up to8m, start walking
+	# at2m, stop at1m. No teleport or autonomous return to the flock.
+	if absf(diff.y)>1.5 or distance>8:
+		clear_sheep_call(); return false
+	if call_following and distance<=1: call_following = false
+	elif not call_following and distance>=2: call_following = true
+	return true
 
 func _physics_process(delta: float) -> void:
-	call_time = maxf(0.0, call_time - delta)
+	update_sheep_call()
 	var destination = global_position
 	var attractor: Node3D
 	var best = INF
@@ -37,7 +58,7 @@ func _physics_process(delta: float) -> void:
 	attraction_target = attractor
 	if attractor:
 		destination = attractor.scent_position()
-	elif call_time > 0.0 and is_instance_valid(call_actor):
+	elif call_time > 0.0 and call_following and is_instance_valid(call_actor):
 		destination = call_actor.global_position
 	var direction = destination - global_position
 	direction.y = 0.0

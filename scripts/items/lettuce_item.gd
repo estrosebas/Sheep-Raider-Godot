@@ -59,7 +59,8 @@ func equip_to(actor: Node3D):
 	super.equip_to(actor)
 
 func scent_strength() -> float:
-	return ItemRules.LETTUCE_RADIUS if available and respawn_time <= 0.0 else 0.0
+	var held = is_instance_valid(holder) and is_visible_in_tree()
+	return ItemRules.LETTUCE_RADIUS if (available or held) and respawn_time <= 0.0 else 0.0
 
 func eat(delta: float) -> bool:
 	if not available or is_instance_valid(holder) or respawn_time > 0.0:

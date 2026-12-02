@@ -44,6 +44,7 @@ var flute_zones: Array = []
 var flute_rules: Dictionary = {}
 var knockout_phase = KnockoutPhase.FALL
 var knockout_remaining = 0.0
+var sheep_recovery: RefCounted
 # Optional port tuning. Disabled by default: use the original authored zones.
 @export var chase_leash_distance = 0.0
 @export_range(0.5,2.0,0.05) var chase_speed_multiplier = 1.0
@@ -73,6 +74,7 @@ func _ready() -> void:
 	visual.idle_clip = ""
 	visual.set_process(false)
 	visual.sample_animation("head2",0)
+	sheep_recovery = preload("res://scripts/actors/original_sam_sheep_recovery.gd").new(self)
 
 func _remember_home() -> void:
 	home = global_position
@@ -98,7 +100,7 @@ func update_alert() -> void:
 		alert_changed.emit(next)
 
 func can_detect_player() -> bool:
-	if _player_unavailable() or outside_chase_leash(player.global_position): return false
+	if _player_unavailable() or outside_chase_leash(player.global_position) or not inside_pursuit_zone(player.global_position): return false
 	if player.hidden_from_observer(global_position): return false
 	if forced_alert: return inside_hit_zone(player.global_position)
 	if is_instance_valid(player.active_bush) and player.active_bush.hidden_from_sam():
@@ -120,6 +122,10 @@ func _player_unavailable() -> bool:
 func inside_hit_zone(point: Vector3) -> bool:
 	# Sam::PointInBoxListXYZ returns1 for a null list (e.g. level03).
 	return rules.hit.is_empty() or contains(point,rules.hit)
+
+func inside_pursuit_zone(point: Vector3) -> bool:
+	var zones: Array = rules.get("pursuit",[])
+	return zones.is_empty() or contains(point,zones)
 
 func _clear_line(target: Vector3) -> bool:
 	var query = PhysicsRayQueryParameters3D.create(global_position+Vector3.UP*.7,target+Vector3.UP*.7)
@@ -161,6 +167,14 @@ func _route(target: Vector3) -> void:
 			for index in excluded_nodes: graph.set_point_disabled(index,false)
 			var end_ground = _ground(graph.get_point_position(end))
 			if not path.is_empty() and end_ground != null and _clear_move(end_ground,target): path.append(target)
+	if not path.is_empty():
+		var detour = preload("res://scripts/actors/sam_flock_navigation.gd").route(self,path[0])
+		if detour.is_empty():
+			path.clear()
+		else:
+			path.remove_at(0)
+			for index in range(detour.size()-1,-1,-1):
+				path.insert(0,detour[index])
 	repath = .35
 	stall_time = 0
 	stall_anchor = global_position
@@ -245,6 +259,7 @@ func _enter(next: State, animation: String) -> void:
 	update_alert()
 
 func reset_guard() -> void:
+	if sheep_recovery: sheep_recovery.reset()
 	flute_timer = -1; flute_stop_delay = 0
 	knockout_phase = KnockoutPhase.FALL; knockout_remaining = 0
 	global_position = home
@@ -357,7 +372,7 @@ func step_hypnosis(delta: float):
 
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(player): return
-	if player.cinematic_controls_locked and state != State.CATCH:
+	if player.cinematic_controls_locked and state != State.CATCH and not (sheep_recovery and sheep_recovery.active()):
 		# CIN00 locks Ralph before Sam's .44s START completes. Finish the
 		# body pose and keep HEAD2 alive, without detection or navigation.
 		if not initialized:
@@ -367,6 +382,11 @@ func _physics_process(delta: float) -> void:
 				_enter(State.GUARD,"head2")
 		if state == State.GUARD: advance_watch_head(delta)
 		return
+	if sheep_recovery and sheep_recovery.active():
+		if sheep_recovery.step(delta):
+			velocity.y = 0 if is_on_floor() else maxf(-20,velocity.y-29*delta)
+			move_and_slide()
+			return
 	state_elapsed += delta
 	repath -= delta
 	for index in blocked_nodes.keys():
@@ -389,6 +409,7 @@ func _physics_process(delta: float) -> void:
 	elif state == State.GUARD:
 		if flute_timer>=0: _enter(State.HYPNOTIZED,"hypnos1")
 		elif can_detect_player(): _enter(State.CHASE,"start")
+		elif sheep_recovery: sheep_recovery.observe()
 	elif state == State.HYPNOTIZED:
 		step_hypnosis(delta)
 	elif state == State.PATROL:
@@ -404,7 +425,11 @@ func _physics_process(delta: float) -> void:
 	elif state in [State.CHASE,State.RETURN_HOME,State.INVESTIGATE]:
 		var target = player.global_position if state == State.CHASE else (home if state == State.RETURN_HOME else investigate_point)
 		var boundary_stop = false
-		if state == State.CHASE and (_player_unavailable() or outside_chase_leash(player.global_position) or outside_chase_leash(global_position) or (state_elapsed >= .2 and not inside_hit_zone(player.global_position))):
+		var mode = int(rules.mode)
+		# The sheep guard abandons its Wolf goal at the authored XZ boundary.
+		# In level07 the separate hit-zone list is empty.
+		var left_sheep_guard_zone = (mode & 0x2000) != 0 and (mode & 0x1000) == 0 and not rules.authorized.is_empty() and not contains(player.global_position,rules.authorized,false)
+		if state == State.CHASE and (_player_unavailable() or not inside_pursuit_zone(player.global_position) or left_sheep_guard_zone or outside_chase_leash(player.global_position) or outside_chase_leash(global_position) or (state_elapsed >= .2 and not inside_hit_zone(player.global_position))):
 			_enter(State.RETURN_HOME,"run2")
 			target = home
 		if state == State.CHASE and not contains(target,rules["authorized"],false) and (int(rules["mode"]) & 0x1000) == 0:
@@ -510,15 +535,16 @@ func _catch_player(roll: int = -1) -> void:
 
 func _process(delta: float) -> void:
 	if not is_instance_valid(player): return
-	if player.cinematic_controls_locked and initialized and state not in [State.GUARD,State.CATCH]: return
+	if player.cinematic_controls_locked and initialized and state not in [State.GUARD,State.CATCH] and not (sheep_recovery and sheep_recovery.active()): return
 	var previous = clip_time
-	clip_time += delta
+	clip_time += delta*(sheep_recovery.animation_speed() if sheep_recovery and sheep_recovery.active() else 1.0)
 	var duration = float(visual.rig["animations"][clip]["duration"])
-	var looping = state!=State.CATCH and clip!="hypnos1" and initialized and (state!=State.STUNNED or knockout_phase==KnockoutPhase.LYING)
+	var looping = state!=State.CATCH and clip!="hypnos1" and not clip.begins_with("carry") and initialized and (state!=State.STUNNED or knockout_phase==KnockoutPhase.LYING)
 	visual.sample_animation(clip,clip_time,looping)
 	if state == State.GUARD and visual.skeleton.get_bone_count() > 9:
 		visual.skeleton.set_bone_pose_rotation(9,Quaternion(Vector3.UP,head_yaw))
 		visual.legacy_skin.update_pose()
+	if sheep_recovery: sheep_recovery.update_attachments()
 	for cue in visual.rig["animations"][clip]["sound_cues"]:
 		if not looping and previous >= duration: continue
 		var time = float(cue["time"])

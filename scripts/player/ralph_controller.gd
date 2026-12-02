@@ -190,6 +190,10 @@ func _ready() -> void:
 	capture_mouse(true)
 	run_data = JSON.parse_string(FileAccess.get_file_as_string("res://assets/models/ralph_run_data.json"))
 	run_data.animations.merge(JSON.parse_string(FileAccess.get_file_as_string("res://assets/models/ralph_catapult_data.json")),true)
+	var jumps = JSON.parse_string(FileAccess.get_file_as_string("res://assets/models/ralph_jump_data.json"))
+	run_data.animations.merge(jumps.animations,true)
+	run_data.animations.merge(JSON.parse_string(FileAccess.get_file_as_string("res://assets/models/ralph_trajectory_data.json")),true)
+	run_data.sounds.merge(jumps.sounds,true)
 	var sam_attacks = JSON.parse_string(FileAccess.get_file_as_string("res://assets/models/ralph_sam_attacks.json"))
 	run_data.animations.merge(sam_attacks.animations,true)
 	run_data.sounds.merge(sam_attacks.sounds,true)
@@ -225,10 +229,16 @@ func _ready() -> void:
 		run_data.animations.merge(JSON.parse_string(FileAccess.get_file_as_string("res://assets/models/ralph_ice_push_data.json")),true)
 	if FileAccess.file_exists("res://assets/models/ralph_detector_data.json"):
 		run_data.animations.merge(JSON.parse_string(FileAccess.get_file_as_string("res://assets/models/ralph_detector_data.json")),true)
+	if FileAccess.file_exists("res://assets/models/ralph_mine_data.json"):
+		run_data.animations.merge(JSON.parse_string(FileAccess.get_file_as_string("res://assets/models/ralph_mine_data.json")),true)
+	if FileAccess.file_exists("res://assets/models/ralph_geyser_data.json"):
+		run_data.animations.merge(JSON.parse_string(FileAccess.get_file_as_string("res://assets/models/ralph_geyser_data.json")),true)
 	if FileAccess.file_exists("res://assets/models/ralph_slope_data.json"):
 		run_data.animations.merge(JSON.parse_string(FileAccess.get_file_as_string("res://assets/models/ralph_slope_data.json")),true)
 	if FileAccess.file_exists("res://assets/models/ralph_frozen_data.json"):
 		run_data.animations.merge(JSON.parse_string(FileAccess.get_file_as_string("res://assets/models/ralph_frozen_data.json")),true)
+	if FileAccess.file_exists("res://assets/models/ralph_frozen_escape_data.json"):
+		run_data.animations.merge(JSON.parse_string(FileAccess.get_file_as_string("res://assets/models/ralph_frozen_escape_data.json")),true)
 	if animation_player and animation_player.has_animation("idle"):
 		animation_player.play("idle")
 
@@ -276,12 +286,13 @@ var elastic_pull_controller: Node3D
 var water_motion = preload("res://scripts/player/original_water_motion.gd").new()
 var rock_cover = preload("res://scripts/player/original_rock_cover.gd").new()
 var climb_motion = preload("res://scripts/player/original_climb_motion.gd").new()
+var jump_animation = preload("res://scripts/player/original_jump_animation.gd").new()
 
 func _process(delta: float) -> void:
 	if is_instance_valid(elastic_pull_controller) or is_instance_valid(elastic_motion_owner):
 		apply_legacy_reaction_pose(); return
 	if current_state == WolfState.IDLE and not cinematic_controls_locked and not is_instance_valid(push_target) and not is_instance_valid(carried_sheep) and not is_instance_valid(carried_object) and not is_instance_valid(active_rocket):
-		var fan_active = ((inventory.equipped_node is FanItem or inventory.equipped_node is HairDryerItem) and inventory.equipped_node.active) or (inventory.equipped_node is MineDetectorItem and inventory.equipped_node.phase!="idle")
+		var fan_active = ((inventory.equipped_node is FanItem or inventory.equipped_node is HairDryerItem or inventory.equipped_node is UmbrellaItem) and inventory.equipped_node.active) or (inventory.equipped_node is MineDetectorItem and inventory.equipped_node.phase!="idle")
 		if fan_active:
 			apply_legacy_reaction_pose()
 			return
@@ -295,7 +306,7 @@ func apply_legacy_reaction_pose() -> void:
 		legacy_skin.update_pose()
 	# Native attached props render after their parent evaluates the hand matrix.
 	# Flute must use this displayed pose, not the previous physics-tick hand.
-	if inventory and (inventory.equipped_node is FluteItem or inventory.equipped_node is HairDryerItem or inventory.equipped_node is MineDetectorItem) and inventory.equipped_node.holder==self:
+	if inventory and (inventory.equipped_node is FluteItem or inventory.equipped_node is HairDryerItem or inventory.equipped_node is MineDetectorItem or inventory.equipped_node is UmbrellaItem) and inventory.equipped_node.holder==self:
 		inventory.equipped_node.sync_held_pose()
 	water_motion.update_frozen_attachment(self)
 	if dizzy_effect: dizzy_effect.update_attachment()
@@ -316,6 +327,8 @@ func _physics_process(delta: float) -> void:
 		return
 	if cinematic_controls_locked:
 		return
+	jump_animation.step(self,delta)
+	if inventory.equipped_node is UmbrellaItem and inventory.equipped_node.step_umbrella(self,delta): return
 	if climb_motion.step(self,delta): return
 	if is_instance_valid(elastic_pull_controller):
 		elastic_pull_controller.step_pull(self,delta); return
@@ -332,7 +345,7 @@ func _physics_process(delta: float) -> void:
 	if is_instance_valid(push_target):
 		push_target.step_pusher(self,delta)
 		return
-	if (inventory.equipped_node is FanItem or inventory.equipped_node is HairDryerItem) and inventory.equipped_node.active and is_on_floor():
+	if (inventory.equipped_node is FanItem or inventory.equipped_node is HairDryerItem or inventory.equipped_node is UmbrellaItem) and inventory.equipped_node.active and is_on_floor():
 		var input = Input.get_vector("move_left","move_right","move_forward","move_backward")
 		var direction = movement_camera_basis()*Vector3(input.x,0,input.y)
 		direction.y = 0
@@ -444,8 +457,7 @@ func _physics_process(delta: float) -> void:
 			jump_void_grace = DOUBLE_JUMP_DURATION
 			velocity.y = (2.0 * current_jump_height) / current_jump_duration
 			set_state(WolfState.JUMP)
-			play_anim("jump")
-			play_sfx("res://assets/audio/sfx/jump.wav", 1.15)
+			jump_animation.begin(self,true)
 
 	# 3. Input direction & Camera orientation
 	var input_dir = Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
@@ -483,7 +495,7 @@ func _physics_process(delta: float) -> void:
 				elif state_time >= RunRules.RECOVER_IDLE_TIME:
 					set_state(WolfState.IDLE)
 			WolfState.LAND:
-				if state_animation_finished("land") or is_moving:
+				if state_animation_finished(animation_player.assigned_animation) or is_moving:
 					set_state(WolfState.IDLE)
 			WolfState.RUN_START:
 				if state_animation_finished("run_start"):
@@ -851,6 +863,8 @@ func interrupt_actions() -> void:
 func set_state(new_state: WolfState) -> void:
 	if current_state == new_state:
 		return
+	var previous_state = current_state
+	if new_state not in [WolfState.JUMP,WolfState.FALL]: jump_animation.phase = ""
 	if new_state!=WolfState.CLIMB and climb_motion.climbing(): climb_motion.clear(self)
 	if new_state in [WolfState.PIT_FALL,WolfState.BLAST_DEATH,WolfState.SAM_DEATH]: climb_motion.clear(self)
 	if new_state not in [WolfState.COVER_ENTER,WolfState.COVER_HIDDEN]: rock_cover.clear(self)
@@ -954,16 +968,15 @@ func set_state(new_state: WolfState) -> void:
 			run_recovery_started.emit()
 		WolfState.JUMP:
 			stop_loop_sfx()
-			play_anim("jump")
-			# Mode-1 JUMP4 dispatches its own recovered sound14 cue.
-			if not is_instance_valid(carried_sheep):
-				play_sfx("res://assets/audio/sfx/jump.wav", randf_range(0.98, 1.05))
+			jump_animation.begin(self)
 		WolfState.FALL:
 			stop_loop_sfx()
-			play_anim("fall")
+			if previous_state==WolfState.JUMP and not jump_animation.phase.is_empty(): jump_animation.descend(self)
+			else: play_anim("fall")
 		WolfState.LAND:
 			stop_loop_sfx()
-			play_anim("land")
+			var moving = Input.get_vector("move_left","move_right","move_forward","move_backward").length_squared()>.01
+			play_anim("land_move" if moving else "land")
 			play_sfx("res://assets/audio/sfx/land.wav", randf_range(0.95, 1.05))
 
 	advance_animation_sound_cues(-0.001, 0.0)

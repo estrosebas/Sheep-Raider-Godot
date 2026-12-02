@@ -180,6 +180,7 @@ func _ready() -> void:
 	$BGMPlayer.volume_db = -12
 	$BGMPlayer.play()
 	print("[",manifest["level"],"] Original scenery / ",entities.size()," objects / ",manifest["collision_triangles"]," collision triangles")
+	preload("res://scripts/levels/original_early_polish.gd").install(self,asset_directory)
 
 func set_texture_profile(profile: int) -> void:
 	texture_profile = clampi(profile,0,1)

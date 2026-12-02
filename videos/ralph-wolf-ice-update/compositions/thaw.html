@@ -1,0 +1,20 @@
+<template>
+<style>
+#caption-thaw{position:absolute;inset:0;width:1080px;height:1920px;pointer-events:none}
+#thaw-panel{position:absolute;left:108px;top:190px;width:790px;padding:25px 28px 28px;background:#17130d;color:#fff7df}
+#thaw-panel h2{font:700 76px/1.04 Oswald,sans-serif;margin:9px 0 0;color:#ffdb52;letter-spacing:.3px}
+#thaw-panel .kicker{font:700 30px/1.2 Nunito,sans-serif;letter-spacing:2px;margin:0}
+#thaw-panel .support{font:700 31px/1.3 Nunito,sans-serif;margin:15px 0 0}
+#thaw-quote{position:absolute;left:120px;top:1130px;width:770px;padding:18px 24px;background:#17130d;color:#fff7df;font:700 46px/1.25 Nunito,sans-serif;text-align:center}
+</style>
+<div data-hf-id="hf-3jo0" id="caption-thaw" data-composition-id="thaw" data-width="1080" data-height="1920" data-composition-variables='[{"id": "headline", "type": "string", "label": "Título", "default": "UN POCO DE CALOR…"}]'>
+<div data-hf-id="hf-vk14" id="thaw-panel"><p data-hf-id="hf-89os" class="kicker">UN VIEJO CONOCIDO</p><h2 data-hf-id="hf-lff7" data-var-text="headline">UN POCO DE CALOR…</h2></div>
+<p data-hf-id="hf-07cg" id="thaw-quote" class="clip" data-start="2.2" data-duration="4.3">«¿Hola? Soy un pato helado.»</p>
+</div>
+<script>
+const tl = gsap.timeline({paused:true});
+tl.fromTo('#thaw-panel',{opacity:0,x:36},{opacity:1,x:0,duration:.25,ease:'power3.out'},.08);
+tl.to('#thaw-panel',{opacity:0,duration:.18},7.78);
+window.__timelines=window.__timelines||{};window.__timelines['thaw']=tl;
+</script>
+</template>

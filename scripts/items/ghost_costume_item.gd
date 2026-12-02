@@ -5,6 +5,20 @@ func _init() -> void:
 	class_id = 125
 
 func equip_to(actor: Node3D) -> void:
+	if actor is RalphController and not actor.item_actions.busy and actor.item_costume!="ghost":
+		var stages: Array = []
+		append_equip_stages(stages,actor)
+		if actor.item_actions.begin(stages,func(): finish_equip(actor)): return
+	finish_equip(actor)
+
+func append_equip_stages(stages: Array,actor: RalphController):
+	hide()
+	preload("res://scripts/effects/original_costume_change.gd").append_stages(stages,actor,func(): finish_equip(actor))
+
+func append_store_stages(stages: Array,actor: RalphController):
+	preload("res://scripts/effects/original_costume_change.gd").append_stages(stages,actor,store)
+
+func finish_equip(actor: Node3D):
 	holder = actor
 	available = false
 	hide()

@@ -30,7 +30,9 @@ func stamp(point: Vector3,facing: Vector3,normal = Vector3.UP):
 	else: print = prints[cursor%128]
 	print.texture = load(data.sprites.prints[cursor%data.sprites.prints.size()])
 	print.pixel_size = .6/print.texture.get_width()
-	var right = facing.cross(normal).normalized()
+	# The extracted DAV frame's toes point toward local-Y positive.
+	# Reverse the ground-plane axes so the toes follow Ralph's heading.
+	var right = normal.cross(facing).normalized()
 	if right.is_zero_approx(): right = Vector3.RIGHT
 	print.global_transform = Transform3D(Basis(right,right.cross(normal).normalized(),normal),point+normal*.015)
 	cursor += 1

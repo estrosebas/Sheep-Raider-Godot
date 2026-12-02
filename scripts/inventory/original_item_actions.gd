@@ -115,7 +115,9 @@ func face(point: Vector3) -> void:
 func equip(item: GameItem, previous: GameItem) -> bool:
 	if busy or not actor.can_use_inventory(): return false
 	var sequence: Array = []
-	if is_instance_valid(previous):
+	if is_instance_valid(previous) and previous.has_method("append_store_stages"):
+		previous.append_store_stages(sequence,actor)
+	elif is_instance_valid(previous):
 		var origin = previous.global_position
 		previous.deactivate()
 		previous.holder = null
@@ -125,7 +127,9 @@ func equip(item: GameItem, previous: GameItem) -> bool:
 			previous.global_position = origin.lerp(camera.global_transform*Vector3(0,1.2,-3.84),progress)
 			previous.visible = progress < 1,
 		"exit":func(): previous.store()})
-	if is_instance_valid(item):
+	if is_instance_valid(item) and item.has_method("append_equip_stages"):
+		item.append_equip_stages(sequence,actor)
+	elif is_instance_valid(item):
 		sequence.append({"clip":"item_take_out","enter":func():
 			item.show()
 			item.hint.hide()
@@ -139,4 +143,6 @@ func equip(item: GameItem, previous: GameItem) -> bool:
 	if sequence.is_empty(): return false
 	return begin(sequence,func():
 		if is_instance_valid(previous): previous.store()
-		if is_instance_valid(item): item.equip_to(actor))
+		if is_instance_valid(item):
+			if item.has_method("finish_equip"): item.finish_equip(actor)
+			else: item.equip_to(actor))

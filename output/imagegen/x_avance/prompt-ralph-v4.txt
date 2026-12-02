@@ -1,0 +1,11 @@
+Use case: precise-object-edit / compositing.
+IMAGE 1 is the finished poster to EDIT. IMAGE 2 is the user's EXACT IN-GAME REFERENCE for Ralph carrying the sheep.
+
+Change only the foreground Ralph and sheep in image 1. Replace their current standing-beside-each-other arrangement with the OVERHEAD CARRY POSE FROM IMAGE 2. The reference image is the authority for identity, geometry, proportions and pose. Reproduce the actual low-poly game characters as if cleanly composited from the screenshot; do not redesign Ralph as a rounded cartoon.
+
+Keep Ralph at the same lower-left foreground ledge and roughly the same overall character-group footprint. His knees are bent apart, feet planted as in image 2, olive-brown skinny body leaning under the load, tan chest, angular tan cheeks and long narrow muzzle, small yellow eyes and a little red nose. BOTH arms are raised and bent outward, BOTH hands supporting the sheep from underneath ABOVE HIS HEAD in precisely the same carry posture as the source. His long angular ears are tilted by the carry pose like the screenshot. Keep two arms, two legs, two ears, one short tail, clear original polygonal shapes and flat game textures. Do not reuse the smooth illustrated coyote from earlier posters.
+
+Move the sheep from the grass onto Ralph's raised hands overhead. Preserve the reference's large irregular chunky polygonal white body, subtle gray facets on the underside, tiny black legs and original head/face detail at the same orientation as in image 2. The sheep should look securely supported, not perched on Ralph's ears and not merged into his head. Ralph's face remains visible below the sheep. No duplicate sheep remains on the grass. Restore just the patch of grass exposed by moving the previous sheep.
+
+Preserve EVERYTHING ELSE in image 1 exactly: overall 16:9 canvas and framing, green canyon and snowy distant map, balloon, mailbox, ledges, flowers, mist, sky and warm/cool lighting balance. The title "SHEEP RAIDER" and subtitle "PROYECTO FAN · EN DESARROLLO" must retain their identical text, lettering, position, size and color. Leave all the other existing small sheep in the distant map intact.
+Only a small contact shadow/light adjustment may integrate the foreground characters. Authenticity to the screenshot matters more than painterly restyling. No HUD, added text, watermark or unrelated elements.

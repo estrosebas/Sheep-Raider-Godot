@@ -1,0 +1,10 @@
+{
+  "directory": "res://assets/levels/lvl_00/butterflies/184",
+  "materials": {
+    "9": "blend"
+  },
+  "model_export_id": 184,
+  "loop_animations": [
+    "fly"
+  ]
+}

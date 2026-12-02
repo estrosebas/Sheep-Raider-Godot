@@ -249,7 +249,7 @@
         "0xc": 0,
         "0x10": 1
       },
-      "directory": "res://assets/levels/lvl_07/models/26",
+      "directory": "res://assets/levels/lvl_07/gates/1",
       "boxes": [
         {
           "flags": 0,
@@ -280,7 +280,8 @@
         ],
         "cut": true,
         "keep_while_pressed": false
-      }
+      },
+      "original_gate_variant": 1
     },
     {
       "res": 65,
@@ -304,7 +305,7 @@
         "0xc": 0,
         "0x10": 1
       },
-      "directory": "res://assets/levels/lvl_07/models/26",
+      "directory": "res://assets/levels/lvl_07/gates/1",
       "boxes": [
         {
           "flags": 0,
@@ -335,7 +336,8 @@
         ],
         "cut": true,
         "keep_while_pressed": false
-      }
+      },
+      "original_gate_variant": 1
     },
     {
       "res": 66,
@@ -359,7 +361,7 @@
         "0xc": 0,
         "0x10": 1
       },
-      "directory": "res://assets/levels/lvl_07/models/26",
+      "directory": "res://assets/levels/lvl_07/gates/1",
       "boxes": [
         {
           "flags": 0,
@@ -390,7 +392,8 @@
         ],
         "cut": true,
         "keep_while_pressed": false
-      }
+      },
+      "original_gate_variant": 1
     },
     {
       "res": 67,
@@ -414,19 +417,19 @@
         "0xc": 0,
         "0x10": 5
       },
-      "directory": "res://assets/levels/lvl_07/models/26",
+      "directory": "res://assets/levels/lvl_07/gates/5",
       "boxes": [
         {
           "flags": 0,
           "min": [
-            -193,
+            -55,
             -363,
-            -61
+            -199
           ],
           "max": [
-            189,
+            51,
             -15,
-            46
+            184
           ]
         }
       ],
@@ -445,7 +448,8 @@
         ],
         "cut": true,
         "keep_while_pressed": false
-      }
+      },
+      "original_gate_variant": 5
     }
   ],
   "triggered_stones": []

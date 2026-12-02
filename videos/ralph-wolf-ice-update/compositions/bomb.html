@@ -1,0 +1,18 @@
+<template>
+<style>
+#caption-bomb{position:absolute;inset:0;width:1080px;height:1920px;pointer-events:none}
+#bomb-panel{position:absolute;left:108px;top:190px;width:790px;padding:25px 28px 28px;background:#17130d;color:#fff7df}
+#bomb-panel h2{font:700 76px/1.04 Oswald,sans-serif;margin:9px 0 0;color:#ffdb52;letter-spacing:.3px}
+#bomb-panel .kicker{font:700 30px/1.2 Nunito,sans-serif;letter-spacing:2px;margin:0}
+#bomb-panel .support{font:700 31px/1.3 Nunito,sans-serif;margin:15px 0 0}
+</style>
+<div data-hf-id="hf-evmt" id="caption-bomb" data-composition-id="bomb" data-width="1080" data-height="1920" data-composition-variables='[{"id": "headline", "type": "string", "label": "Título", "default": "SIGUE EL RITMO"}]'>
+<div data-hf-id="hf-dq0k" id="bomb-panel"><p data-hf-id="hf-cdcm" class="kicker">NUEVAS MECÁNICAS</p><h2 data-hf-id="hf-vhjg" data-var-text="headline">SIGUE EL RITMO</h2><p data-hf-id="hf-xkfh" class="support">Observa. Recuerda. Desactiva.</p></div>
+</div>
+<script>
+const tl = gsap.timeline({paused:true});
+tl.fromTo('#bomb-panel',{opacity:0,x:-36},{opacity:1,x:0,duration:.25,ease:'power3.out'},.08);
+tl.to('#bomb-panel',{opacity:0,duration:.18},9.28);
+window.__timelines=window.__timelines||{};window.__timelines['bomb']=tl;
+</script>
+</template>

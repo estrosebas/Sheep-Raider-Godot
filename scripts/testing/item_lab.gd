@@ -8,7 +8,7 @@ const SheepReceiver = preload("res://scripts/items/original_sheep.gd")
 func _ready() -> void:
 	$HUD.hide()
 	player.inventory.allow_world_placement = true
-	for i in range(8):
+	for i in range(9):
 		var door = LabLevelDoor.new()
 		var identity = "%02d" % i
 		door.name = "LevelDoor_"+identity
@@ -66,6 +66,7 @@ func _ready() -> void:
 	add_child(sheep)
 	player.respawned.connect(sheep.reset_to_home)
 	setup_lettuce_area()
+	setup_sheep_sound_test()
 	setup_music_area()
 	setup_push_and_bush()
 	setup_bull_leaf_heap()
@@ -85,6 +86,20 @@ func _ready() -> void:
 	ghost.set_script(load("res://scripts/testing/ghost_item_fixture.gd"))
 	ghost.position = Vector3(0.0, 0.0, -6.0)
 	add_child(ghost)
+
+func setup_sheep_sound_test():
+	var sheep = SheepReceiver.new()
+	sheep.name = "SoundTestSheep"
+	sheep.visual_scene = "res://assets/levels/lvl_07/models/6/worn.tscn"
+	sheep.position = Vector3(-12,0,-8)
+	add_child(sheep)
+	player.respawned.connect(sheep.reset_to_home)
+	for kind in [39,80]:
+		var item = Catalog.create_item(kind,"lab:sheep_sound:%d"%kind)
+		item.name = "SoundTestItem_%d"%kind
+		item.position = Vector3(-12 if kind==39 else -14,.02,-3)
+		add_child(item)
+	add_child(LabFloorLabel.create("SALTITOS: PERFUME / DISFRAZ",Vector3(-12,.035,-10),24))
 
 func setup_catapult_area():
 	var data = JSON.parse_string(FileAccess.get_file_as_string("res://assets/levels/lvl_05/data/catapults.json"))

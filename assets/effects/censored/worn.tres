@@ -1,0 +1,36 @@
+[gd_resource type="ArrayMesh" format=4]
+
+[ext_resource type="Shader" path="res://shaders/retro_opaque.gdshader" id="1_1ire0"]
+[ext_resource type="Texture2D" path="res://assets/effects/censored/textures/page_0.png" id="2_6n54t"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_207g5"]
+render_priority = 0
+shader = ExtResource("1_1ire0")
+shader_parameter/albedo_texture = ExtResource("2_6n54t")
+shader_parameter/albedo_texture_linear = ExtResource("2_6n54t")
+shader_parameter/use_linear_filter = null
+shader_parameter/vertex_color_scale = 1.9921875
+shader_parameter/original_tint_color = null
+shader_parameter/original_tint_amount = null
+shader_parameter/use_legacy_skin = null
+shader_parameter/legacy_joint_palette = null
+shader_parameter/tunnel_projection = null
+shader_parameter/tunnel_road_point = null
+shader_parameter/tunnel_wall_point = null
+shader_parameter/tunnel_farthest_view_z = null
+shader_parameter/is_textured = true
+
+[resource]
+_surfaces = [{
+"aabb": AABB(-0.94, 0.0175, 0, 1.8812001, 0.845, 1e-05),
+"attribute_data": PackedByteArray("wMDA/5f/gD6RD3o+wMDA/+2BPj8kl/86wMDA/+2BPj+RD3o+wMDA/5f/gD6RD3o+wMDA/5f/gD4kl/86wMDA/+2BPj8kl/86"),
+"bone_aabbs": [AABB(0, 0, 0, -1, -1, -1), AABB(-0.94, 0.0175, 0, 1.8812001, 0.845, 1e-05)],
+"format": 34359741465,
+"material": SubResource("ShaderMaterial_207g5"),
+"name": "mat_page_0",
+"primitive": 3,
+"skin_data": PackedByteArray("AQAAAAAAAAD//wAAAAAAAAEAAAAAAAAA//8AAAAAAAABAAAAAAAAAP//AAAAAAAAAQAAAAAAAAD//wAAAAAAAAEAAAAAAAAA//8AAAAAAAABAAAAAAAAAP//AAAAAAAA"),
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 6,
+"vertex_data": PackedByteArray("16NwvylcjzwAAAAAfPJwP83MXD8AAAAAfPJwPylcjzwAAAAA16NwvylcjzwAAAAA16Nwv83MXD8AAAAAfPJwP83MXD8AAAAA")
+}]

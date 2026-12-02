@@ -42,6 +42,7 @@ func _ready() -> void:
 
 	# 4. Load Scenaric Entities info
 	load_entities()
+	preload("res://scripts/actors/original_butterfly.gd").install(self,"res://assets/levels/lvl_00/data/butterflies.json")
 	preload("res://scripts/cinematics/original_camera_zones.gd").install(self,"res://assets/levels/lvl_00")
 	var sky = preload("res://scripts/levels/original_sky.gd").new()
 	sky.name = "OriginalSky"
@@ -50,6 +51,8 @@ func _ready() -> void:
 	signs.name = "Signposts"
 	add_child(signs)
 	Solids.build(self,"res://assets/levels/lvl_00/data/solid_boxes.json",["Rock","seesaw","SensibleButton","FallingGate","Mailbox"])
+	preload("res://scripts/levels/original_early_polish.gd").install(self,"res://assets/levels/lvl_00")
+	$LevelObjects.mesh = load("res://assets/levels/lvl_00/polish_objects.tres")
 	var puzzle = preload("res://scripts/levels/tutorial_puzzle.gd").new()
 	puzzle.name = "TutorialPuzzle"
 	add_child(puzzle)

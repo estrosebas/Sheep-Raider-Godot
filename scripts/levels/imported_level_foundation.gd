@@ -40,6 +40,14 @@ func setup(level: ImportedLevel) -> void:
 		if definition == null: continue
 		var actor: Node3D
 		match kind:
+			62:
+				actor = preload("res://scripts/items/umbrella_item.gd").new()
+				actor.class_id = kind
+				actor.item_id = "%s:%d"%[level.manifest.level,int(entity.res)]
+				actor.source_level = level.manifest.level
+				actor.native_text_list = 63
+				actor.original_scene = definition.directory+"/worn.tscn"
+				delivered[int(entity.res)] = actor
 			75,76,77,79,88:
 				if snow.is_empty(): actor = load(definition.directory+"/worn.tscn").instantiate()
 				else:
@@ -312,6 +320,14 @@ func setup(level: ImportedLevel) -> void:
 		var access = preload("res://scripts/levels/original_ice_access.gd").new(); access.name = "IceAccess"; level.add_child(access)
 		var effects = preload("res://scripts/levels/original_snow_effects.gd").new(); effects.data = snow
 		effects.name = "SnowEffects"; level.add_child(effects)
+	if FileAccess.file_exists(base+"/data/frozen_river.json"):
+		var river = preload("res://scripts/levels/original_frozen_river.gd").new()
+		river.name = "FrozenRiverController"
+		level.add_child(river)
+	if FileAccess.file_exists(base+"/data/geysers.json"):
+		var geysers = preload("res://scripts/levels/original_geyser_network.gd").new()
+		geysers.name = "GeyserNetwork"
+		level.add_child(geysers)
 	var save = ImportedCheckpointSave.new()
 	save.name = "CheckpointSave"
 	level.add_child(save)

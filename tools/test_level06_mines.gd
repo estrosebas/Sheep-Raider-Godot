@@ -63,6 +63,7 @@ func run():
 	# Correct sequences, including repeated directions and both keyboard layouts.
 	for instance in get_nodes_in_group("defusable_mines"):
 		instance.begin_defuse(level.player)
+		check(level.player.animation_player.current_animation=="mine_idle","Ralph uses native MINE posture during playback")
 		for i in range(instance.mine_definition.pattern.size()):
 			instance.clock = instance.step_start+1.05; instance.step_defuse()
 			check(instance.shown_direction==int(instance.mine_definition.pattern[i]),"Playback highlights authored direction on the beat")
@@ -71,8 +72,10 @@ func run():
 		for i in range(instance.mine_definition.pattern.size()):
 			instance.clock = instance.step_start+1
 			key(instance,int(instance.mine_definition.pattern[i]),i%2==0)
+			check(level.player.animation_player.current_animation=="mine_action","Directional input triggers native MINE2 cable manipulation")
 			instance.clock = instance.step_start+1.5; instance.step_defuse()
 		check(instance.state==instance.State.SAFE and not instance.session and not level.player.cinematic_controls_locked,"Full native pattern disarms and releases player")
+		check(level.player.animation_player.current_animation=="idle","Defusing completion releases the cable pose")
 	# Timing failures: wrong key, early input, late input, duplicate and no press.
 	for mode in range(5):
 		mine.reset_mine(); mine.begin_defuse(level.player); mine.set_phase(mine.State.INPUT)

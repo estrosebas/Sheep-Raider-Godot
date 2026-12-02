@@ -87,6 +87,8 @@ func finish_sequence(skipped: bool) -> void:
 	dialogue.close()
 	playing = false
 	framing.hide()
+	if float(data.get("return_blend_seconds",0))>0 and not skipped:
+		preload("res://scripts/cinematics/sequence_camera_return.gd").start(get_parent().get_parent(),camera,player.camera,float(data.return_blend_seconds))
 	apply_return_transition()
 	finished.emit(skipped)
 

@@ -1,0 +1,97 @@
+[gd_resource type="AnimationLibrary" format=3]
+
+[sub_resource type="Animation" id="Animation_a8qfw"]
+length = 0.85
+tracks/0/type = "rotation_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Skeleton3D:joint_00")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.05, 1, 0, 0, 0, 1, 0.1, 1, 0, 0, 0, 1, 0.15, 1, 0, 0, 0, 1, 0.2, 1, 0, 0, 0, 1, 0.25, 1, 0, 0, 0, 1, 0.3, 1, 0, 0, 0, 1, 0.35, 1, 0, 0, 0, 1)
+tracks/1/type = "position_3d"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Skeleton3D:joint_00")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 1, 0, 0, 0, 0.05, 1, 0, 0, 0, 0.1, 1, 0, 0, 0, 0.15, 1, 0, 0, 0, 0.2, 1, 0, 0, 0, 0.25, 1, 0, 0, 0, 0.3, 1, 0, 0, 0, 0.35, 1, 0, 0, 0)
+tracks/2/type = "scale_3d"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Skeleton3D:joint_00")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, 1, 1, 1, 1, 0.05, 1, 1, 1, 1, 0.1, 1, 1, 1, 1, 0.15, 1, 1, 1, 1, 0.2, 1, 1, 1, 1, 0.25, 1, 1, 1, 1, 0.3, 1, 1, 1, 1, 0.35, 1, 1, 1, 1)
+tracks/3/type = "rotation_3d"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Skeleton3D:joint_01")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = PackedFloat32Array(0, 1, 0, 0, 0.04830159, 0.9988328, 0.05, 1, 0, 0, 0.04830159, 0.9988328, 0.1, 1, 0, 0, 0.085033126, 0.9963781, 0.15, 1, 0, 0, 0.015339206, 0.99988234, 0.2, 1, 0, 0, 0.09114519, 0.9958376, 0.25, 1, 0, 0, 0.04830159, 0.9988328, 0.3, 1, 0, 0, 0.04830159, 0.9988328, 0.35, 1, 0, 0, 0.04830159, 0.9988328)
+tracks/4/type = "position_3d"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Skeleton3D:joint_01")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = PackedFloat32Array(0, 1, -0.00125, 1.46875, -0.7, 0.05, 1, -0.00125, 1.46875, -0.7, 0.1, 1, -0.00125, 1.46875, -0.7, 0.15, 1, -0.00125, 1.46875, -0.7, 0.2, 1, -0.00125, 1.46875, -0.7, 0.25, 1, -0.00125, 1.46875, -0.7, 0.3, 1, -0.00125, 1.46875, -0.7, 0.35, 1, -0.00125, 1.46875, -0.7)
+tracks/5/type = "scale_3d"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Skeleton3D:joint_01")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = PackedFloat32Array(0, 1, 0.0009765625, 0.56933594, 1, 0.05, 1, 0.11230469, 0.63183594, 1, 0.1, 1, 1.5078125, 0.66796875, 1, 0.15, 1, 1, 0.66796875, 1, 0.2, 1, 1, 1.484375, 1, 0.25, 1, 1, 1.2236328, 1, 0.3, 1, 1, 1.5800781, 1, 0.35, 1, 1, 1.5800781, 1)
+
+[sub_resource type="Animation" id="Animation_y4ol7"]
+length = 0.35
+tracks/0/type = "rotation_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Skeleton3D:joint_00")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.05, 1, 0, 0, 0, 1, 0.1, 1, 0, 0, 0, 1, 0.15, 1, 0, 0, 0, 1, 0.2, 1, 0, 0, 0, 1, 0.25, 1, 0, 0, 0, 1, 0.3, 1, 0, 0, 0, 1)
+tracks/1/type = "position_3d"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Skeleton3D:joint_00")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 1, 0, 0, 0, 0.05, 1, 0, 0, 0, 0.1, 1, 0, 0, 0, 0.15, 1, 0, 0, 0, 0.2, 1, 0, 0, 0, 0.25, 1, 0, 0, 0, 0.3, 1, 0, 0, 0)
+tracks/2/type = "scale_3d"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Skeleton3D:joint_00")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, 1, 1, 1, 1, 0.05, 1, 1, 1, 1, 0.1, 1, 1, 1, 1, 0.15, 1, 1, 1, 1, 0.2, 1, 1, 1, 1, 0.25, 1, 1, 1, 1, 0.3, 1, 1, 1, 1)
+tracks/3/type = "rotation_3d"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Skeleton3D:joint_01")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = PackedFloat32Array(0, 1, 0, 0, 0.04830159, 0.9988328, 0.05, 1, 0, 0, 0.04830159, 0.9988328, 0.1, 1, 0, 0, 0.04830159, 0.9988328, 0.15, 1, 0, 0, 0.015339206, 0.99988234, 0.2, 1, 0, 0, 0.085033126, 0.9963781, 0.25, 1, 0, 0, 0.04830159, 0.9988328, 0.3, 1, 0, 0, 0.04830159, 0.9988328)
+tracks/4/type = "position_3d"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Skeleton3D:joint_01")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = PackedFloat32Array(0, 1, -0.00125, 1.46875, -0.7, 0.05, 1, -0.00125, 1.46875, -0.7, 0.1, 1, -0.00125, 1.46875, -0.7, 0.15, 1, -0.00125, 1.46875, -0.7, 0.2, 1, -0.00125, 1.46875, -0.7, 0.25, 1, -0.00125, 1.46875, -0.7, 0.3, 1, -0.00125, 1.46875, -0.7)
+tracks/5/type = "scale_3d"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Skeleton3D:joint_01")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = PackedFloat32Array(0, 1, 1, 1.5800781, 1, 0.05, 1, 1, 1.5800781, 1, 0.1, 1, 1, 1.2236328, 1, 0.15, 1, 1, 0.66796875, 1, 0.2, 1, 1.5078125, 0.66796875, 1, 0.25, 1, 0.11230469, 0.63183594, 1, 0.3, 1, 0.0009765625, 0.56933594, 1)
+
+[resource]
+_data = {
+&"appear": SubResource("Animation_a8qfw"),
+&"dappear": SubResource("Animation_y4ol7")
+}

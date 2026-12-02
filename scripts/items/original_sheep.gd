@@ -3,6 +3,7 @@ class_name OriginalSheep
 
 var definition: Dictionary
 var carried_by: RalphController
+var sam_recovery_owner: Node3D
 var catapult_motion_owner: Node3D
 var visual: OriginalCinematicActor
 var hint: Label3D
@@ -39,6 +40,13 @@ var seesaw_arc: Dictionary = {}
 var launch_board: OriginalSeesaw
 var goal_putdown_target: Variant = null
 var scent_reaction = preload("res://scripts/actors/original_sheep_scent.gd").new()
+func on_sheep_call(actor: Node3D) -> void:
+	forget_attraction()
+	super.on_sheep_call(actor)
+func clear_sheep_call():
+	super.clear_sheep_call()
+	if visual and flock_phase.begins_with("call_"):
+		flock_phase = "idle"; flock_timer = 0; visual.idle(idle_animation)
 # Native joint18/-7 attachment; carry pose supplies the height.
 @export var carry_visual_lift = 0.0
 @export_file("*.tscn") var visual_scene = "res://assets/items/sheep/worn.tscn"
@@ -77,6 +85,8 @@ func _ready() -> void:
 	sheep_audio = AudioStreamPlayer3D.new()
 	sheep_audio.max_distance = 20
 	add_child(sheep_audio)
+	var movement_audio = preload("res://scripts/actors/sheep_animation_audio.gd").new()
+	add_child(movement_audio)
 	sleepy = int(definition.get("props",{}).get("0x0",0)) & 1 != 0
 	if sleepy:
 		sleeping_visual = load(sleeping_scene).instantiate()
@@ -103,6 +113,7 @@ func snap_to_ground() -> void:
 		home = global_position
 
 func can_interact(actor: RalphController) -> bool:
+	if is_instance_valid(sam_recovery_owner): return false
 	if actor.carried_object: return false
 	if dead or not seesaw_arc.is_empty(): return false
 	if not actor.can_use_item(): return false
@@ -170,8 +181,7 @@ func forget_attraction() -> void:
 	flock_target = null
 	attraction_target = null
 	last_food_position = null
-	call_actor = null
-	call_time = 0
+	clear_sheep_call()
 	flock_phase = "idle"
 	flock_timer = 0
 	button_think_due = false
@@ -204,6 +214,7 @@ func clear_moving_anchor():
 		anchor_floor_layers = -1; anchor_on_leave = -1
 
 func reset_to_home() -> void:
+	sam_recovery_owner = null
 	restore_seesaw_platform_motion()
 	forget_attraction()
 	clear_moving_anchor()
@@ -230,6 +241,7 @@ func goal_position() -> Vector3:
 	return carried_by.global_position if is_instance_valid(carried_by) else global_position
 
 func _physics_process(delta: float) -> void:
+	if is_instance_valid(sam_recovery_owner): return
 	if is_instance_valid(catapult_motion_owner): return
 	if dead:
 		_step_death(delta)
@@ -274,6 +286,14 @@ func _physics_process(delta: float) -> void:
 			if visual.idle_clip != clip: visual.idle_speed = 1.0; visual.idle(clip)
 		elif is_instance_valid(flock_target) and flock_target.is_in_group("bushes"):
 			flock_target = null; flock_phase = "idle"; visual.idle(idle_animation)
+		elif not is_instance_valid(attraction_target) and call_time>0:
+			# The lab has no Flock manager, but still needs the native follow pose
+			# and its animation sound events when answering the costume's call.
+			call_phase = "ready"
+			var clip = "walk2" if call_following else "stand2"
+			if visual.idle_clip != clip: visual.idle_speed = 1.0; visual.idle(clip)
+		elif visual.idle_clip=="walk2":
+			visual.idle(idle_animation)
 		return
 	if flock.guard.player.cinematic_controls_locked: return
 	if sleepy:
@@ -289,7 +309,10 @@ func _physics_process(delta: float) -> void:
 			elif randi_range(0,15) == 0: _play_flock_sound(274,true)
 		return
 	flock_timer += delta
-	call_time = maxf(0,call_time-delta)
+	var had_call = call_time>0
+	var following_call = update_sheep_call()
+	if had_call and not following_call:
+		flock_phase = "idle"; flock_timer = 0; visual.idle(idle_animation)
 	var target = flock.attraction(self)
 	if target is PerfumeItem:
 		flock_target = target
@@ -324,11 +347,20 @@ func _physics_process(delta: float) -> void:
 				visual.idle_speed = randi_range(12,20)/16.0; visual.idle("walk3")
 		if flock_phase == "smell" and flock_timer >= float(visual.rig["animations"]["smel1"]["duration"]):
 			flock_phase = "approach"
-			visual.idle("walk1")
+			visual.idle("walk3") # Native ATTR_WALK, shared by Salad and Bush.
 		if flock_phase in ["approach","eat","button_stand"]: destination = flock_target.scent_position()
-	elif call_time > 0 and is_instance_valid(call_actor) and not flock.restricted(self):
-		destination = call_actor.global_position
-		flock_phase = "approach"
+	elif following_call:
+		var toward = call_actor.global_position-global_position
+		rotation.y = lerp_angle(rotation.y,atan2(toward.x,toward.z),minf(1,TAU*delta))
+		if call_phase=="turn":
+			if flock_phase!="call_turn": flock_phase = "call_turn"; flock_timer = 0; visual.idle("walk1")
+			if flock_timer>=float(visual.rig.animations.walk1.duration): call_phase = "ready"
+		elif call_following:
+			destination = call_actor.global_position; flock_phase = "call_follow"
+			if visual.idle_clip!="walk2": visual.idle("walk2")
+		else:
+			flock_phase = "call_wait"
+			if visual.idle_clip!="stand2": visual.idle("stand2")
 	elif flock_phase == "idle" and flock_timer > float(visual.rig["animations"][visual.idle_clip]["duration"])/visual.idle_speed:
 		flock_timer = 0
 		idle_loops -= 1
@@ -354,10 +386,6 @@ func _physics_process(delta: float) -> void:
 		if anchor_difference.length()>moving_anchor_radius:
 			destination = moving_anchor.global_position; flock_phase = "return"
 			if visual.idle_clip!="walk3": visual.idle("walk3")
-	elif not is_instance_valid(flock_target) and call_time <= 0 and flock_timer > 2 and OriginalSam.contains(global_position,flock.guard.rules["orange"]) and Vector2(global_position.x-home.x,global_position.z-home.z).length() > .1:
-		flock_phase = "return"
-		destination = home
-		if visual.idle_clip != "walk3": visual.idle("walk3")
 	var direction = destination-global_position
 	direction.y = 0
 	# Original eating radius is 80 units; allow the capsule's contact margin
@@ -370,12 +398,13 @@ func _physics_process(delta: float) -> void:
 	if flock_target is OriginalPressureButton and flock_phase == "approach" and direction.length()<=1 and visual.idle_clip != "walk1":
 		visual.idle_speed = randi_range(8,24)/16.0; visual.idle("walk1") # Native final BUTTON_WALK.
 	if direction.length() > stop_distance:
+		if flock_phase == "eat": flock_phase = "approach"
 		direction = direction.normalized()
 		rotation.y = lerp_angle(rotation.y,atan2(direction.x,direction.z),minf(1,TAU*delta))
 		velocity.x = direction.x*movement_speed
 		velocity.z = direction.z*movement_speed
 		if flock_phase == "approach" and not flock_target is OriginalPressureButton:
-			var clip = "walk3" if approaching_bush else "walk1"
+			var clip = "walk3"
 			if visual.idle_clip != clip: visual.idle(clip)
 	else:
 		velocity.x = 0
@@ -390,6 +419,13 @@ func _physics_process(delta: float) -> void:
 				sheep_audio.stop()
 			else:
 				flock_phase = "eat"
+				# EAT_ALIGN waits while Salad is attached to the Wolf's hand.
+				if flock_target is LettuceItem and is_instance_valid(flock_target.holder):
+					if visual.idle_clip != "stand2": visual.idle("stand2")
+					sheep_audio.stop()
+					velocity.y = 0 if is_on_floor() else maxf(-20,velocity.y-29*delta)
+					move_and_slide()
+					return
 				if visual.idle_clip != "stand1": visual.idle("stand1") # SHEEP_ST_EAT -> mapped animation2.
 				if not sheep_audio.playing: _play_flock_sound(61,true)
 				if flock_target.has_method("eat") and flock_target.eat(delta):
@@ -483,6 +519,7 @@ func _play_flock_sound(identity: int, looping: bool) -> void:
 	sheep_audio.play()
 
 func _process(_delta: float) -> void:
+	if is_instance_valid(sam_recovery_owner): hint.hide(); return
 	var actor = get_tree().get_first_node_in_group("player")
 	hint.visible = false
 	hint.text = "E · Dejar oveja" if carried_by else "E · Cargar oveja"
