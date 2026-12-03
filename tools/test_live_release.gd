@@ -7,6 +7,7 @@ func run():
 	var client=root.get_node("ContentUpdates")
 	var started=Time.get_ticks_msec()
 	var result=await client.check_update()
-	var ok=result.state=="current" and client.current_sequence()==1 and client.offered.is_empty()
+	var expected = int(client.config.get("bundled_sequence",0))
+	var ok=result.state=="current" and client.current_sequence()==expected and client.offered.is_empty()
 	print("Godot / public HTTPS / signed manifest / bundled sequence: ","PASS" if ok else "FAIL", " ",result," elapsed_ms=",Time.get_ticks_msec()-started)
 	quit(0 if ok else 1)
